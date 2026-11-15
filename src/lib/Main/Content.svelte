@@ -2,11 +2,13 @@
   import Socials from "./Socials.svelte";
   import Gallery from "./Gallery.svelte";
   import Bio from "./Bio.svelte";
+  import ProjectFilters from "./ProjectFilters.svelte";
   import { type CollageItem } from "./Collage.svelte";
   import ProjectItem from "./ProjectItem.svelte";
   import { projects } from "../../content/projects";
   import Skills from "./Skills.svelte";
   import type { ProjectData } from "./ProjectModal.svelte";
+  import { collectTags, collectYears, rankProjects, type ProjectEntry } from "./utils/projectFilters";
 
   const projectSort = (a: ProjectData, b: ProjectData) => (
     (a?.priority != null && b?.priority != null)
@@ -26,14 +28,27 @@
             : a.title.localeCompare(b.title)
     );
 
-  const galleryItems: CollageItem[] = Object.keys(projects)
+  const projectEntries: ProjectEntry[] = Object.keys(projects)
     .sort((a, b) => projectSort(projects[a], projects[b]))
-    .map((p) => ({
-      component: ProjectItem,
-      props: {
-        project: projects[p],
-      },
-    }));
+    .map((id) => ({ id, project: projects[id] }));
+
+  const allTags = collectTags(projectEntries);
+  const allYears = collectYears(projectEntries);
+
+  let query = "";
+  let selectedTags: string[] = [];
+  let selectedYears: string[] = [];
+  let galleryItems: CollageItem[] = [];
+
+  $: ranked = rankProjects(projectEntries, { query, tags: selectedTags, years: selectedYears });
+  $: galleryItems = ranked.map(({ id, project }) => ({
+    key: id,
+    component: ProjectItem,
+    props: {
+      project,
+      projectId: id,
+    },
+  }));
 
   // let galleryItems: CollageItem[] = [
   //     {
@@ -60,7 +75,20 @@
 
 <section id="projects">
   <h1>Projects</h1>
-  <Gallery content={galleryItems} />
+  <ProjectFilters
+    tags={allTags}
+    years={allYears}
+    bind:selectedTags
+    bind:selectedYears
+    bind:query
+    resultCount={ranked.length}
+    totalCount={projectEntries.length}
+  />
+  {#if ranked.length}
+    <Gallery content={galleryItems} />
+  {:else}
+    <p class="empty">No projects match those filters.</p>
+  {/if}
 </section>
 
 <section id="skills">
@@ -86,6 +114,14 @@
     line-height: 1em;
     margin-bottom: 1em;
     filter: drop-shadow(0px 4px 6px black);
+  }
+
+  .empty {
+    max-width: 72rem;
+    margin: 2em auto 0;
+    padding: 0 1rem;
+    color: var(--overlay1);
+    text-align: center;
   }
 
   section {

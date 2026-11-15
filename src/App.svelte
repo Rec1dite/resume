@@ -40,8 +40,10 @@
 <main>
   <Banner />
 
-  {#if $modalStore}
-    <ProjectModal />
+  {#if $modalStore.enabled && $modalStore.project}
+    {#key $modalStore.project}
+      <ProjectModal />
+    {/key}
   {/if}
 </main>
 

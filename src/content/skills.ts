@@ -13,7 +13,7 @@ export const skills: { [key: string]: Skill[]; } = {
     { name: "Javascript", devicon: "javascript-plain" },
     { name: "Julia", devicon: "julia-plain" },
     { name: "PHP", devicon: "php-plain" },
-    { name: "Prolog", text: "𓅓" },
+    { name: "Prolog", devicon: "prolog-plain" },
     { name: "Python", devicon: "python-plain" },
     { name: "RStudio", devicon: "rstudio-plain" },
     { name: "Scheme", text: "λ" },
@@ -37,16 +37,18 @@ export const skills: { [key: string]: Skill[]; } = {
   tools: [
     { name: "After Effects", devicon: "aftereffects-plain" },
     { name: "Blender", devicon: "blender-original" },
+    { name: "Kubernetes", devicon: "kubernetes-plain" },
     { name: "Docker", devicon: "docker-plain" },
     { name: "Figma", devicon: "figma-plain" },
     { name: "Git", devicon: "git-plain" },
     { name: "Photoshop", devicon: "photoshop-plain" },
-    { name: "Unity3D", devicon: "unity-original" },
+    { name: "Unity3D", devicon: "unity-plain" },
   ],
   services: [
+    { name: "AWS", devicon: "amazonwebservices-plain" },
     { name: "Firebase", devicon: "firebase-plain" },
-    { name: "Google APIs", devicon: "google-plain" },
+    { name: "Google Cloud", devicon: "google-plain" },
     { name: "Heroku", devicon: "heroku-plain" },
-    { name: "Vercel", fa: faServer },
+    { name: "Vercel", devicon: "vercel-plain" },
   ]
 };

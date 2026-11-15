@@ -4,10 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "images": "node scripts/generate-images.mjs",
+    "dev": "node scripts/generate-images.mjs && vite",
+    "build": "node scripts/generate-images.mjs && vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "node scripts/generate-images.mjs && svelte-check --tsconfig ./tsconfig.json",
     "deploy": "npx gh-pages -d dist"
   },
   "devDependencies": {
@@ -31,5 +32,8 @@
     "typescript": "^5.0.2",
     "vite": "^4.3.9"
   },
-  "dependencies": {}
+  "dependencies": {
+    "dompurify": "^3.4.17",
+    "marked": "^18.2.0"
+  }
 }

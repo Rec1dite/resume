@@ -14,3 +14,9 @@
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
 }
+
+/* Keep the page still while a project modal is open.
+   !important is needed to beat Svelte's doubled scope class on .parallax. */
+body.modal-open .parallax {
+  overflow-y: hidden !important;
+}

@@ -1,26 +1,83 @@
 <script lang="ts">
-    import { getContext } from "svelte";
+    import { getContext, onMount } from "svelte";
     import type { Writable } from "svelte/store";
     import type { ModalData, ProjectData } from "./ProjectModal.svelte";
-  import RepoCard from "./utils/RepoCard.svelte";
+    import RepoCard from "./utils/RepoCard.svelte";
+    import { isModalReopenBlocked } from "./utils/modalGuard";
+    import { imageMeta, imageSrc } from "../../content/generated/imageVariants";
 
     export let project: ProjectData;
+    export let projectId: string;
 
     const modalStore = getContext<Writable<ModalData>>("modalStore");
 
+    let imgEl: HTMLImageElement | undefined;
+    let loaded = false;
+
+    $: image = imageMeta(project.thumbnailImg);
+    $: imageUrl = imageSrc(project.thumbnailImg);
+    $: if (imageUrl) loaded = false;
+
+    onMount(() => {
+        // A cached image can finish before the load listener is attached.
+        if (imgEl?.complete) loaded = true;
+    });
+
     function openModal() {
-        modalStore.update((store) => {
-            store.enabled = true;
-            store.project = project;
-            return store;
-        });
+        if (isModalReopenBlocked()) return;
+
+        modalStore.set({ enabled: true, project });
+        if (window.location.hash !== `#${projectId}`) {
+            history.pushState(null, "", `#${projectId}`);
+        }
+    }
+
+    function handleClick(e: MouseEvent) {
+        // Repo cards contain GitHub links, but the card itself should open the modal.
+        if ((e.target as Element)?.closest("a")) e.preventDefault();
+        openModal();
+    }
+
+    function handleKeydown(e: KeyboardEvent) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        openModal();
     }
 </script>
 
-<div class="frame" on:click={openModal} on:keydown>
+<div
+    class="frame"
+    role="button"
+    tabindex="0"
+    aria-label={`Open ${project.title} details`}
+    on:click={handleClick}
+    on:keydown={handleKeydown}
+>
     <div class="content">
         {#if project.thumbnailImg}
-            <img src={project.thumbnailImg} alt={project.title}>
+            <span
+                class="thumb"
+                style:aspect-ratio={image ? `${image.width} / ${image.height}` : undefined}
+            >
+                {#if image}
+                    <span
+                        class="blur"
+                        style:background-image={`url("${image.blur}")`}
+                        aria-hidden="true"
+                    ></span>
+                {/if}
+                <img
+                    bind:this={imgEl}
+                    src={imageUrl}
+                    alt={project.title}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    class:loaded
+                    on:load={() => (loaded = true)}
+                    on:error={() => (loaded = true)}
+                >
+            </span>
             <div class="caption">
                 {project.title}
             </div>
@@ -46,8 +103,38 @@
         cursor: pointer;
     }
 
-    .frame img {
+    .frame:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+    }
+
+    .frame .thumb {
+        position: relative;
+        display: block;
+        overflow: hidden;
+        background: var(--crust);
+    }
+
+    .frame .thumb .blur {
+        position: absolute;
+        inset: -10%;
+        background-size: cover;
+        background-position: center;
+        filter: blur(14px);
+        transform: scale(1.1);
+    }
+
+    .frame .thumb img {
+        position: relative;
+        display: block;
         width: 100%;
+        height: auto;
+        opacity: 0;
+        transition: opacity 320ms ease;
+    }
+
+    .frame .thumb img.loaded {
+        opacity: 1;
     }
 
     .frame .blankThumb {
