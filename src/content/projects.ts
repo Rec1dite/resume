@@ -41,6 +41,7 @@ import forgking_start from "../content/projects/forgking/start.png";
 import forgking_moon from "../content/projects/forgking/moon.png";
 import forgking_rocket from "../content/projects/forgking/rocket.png";
 import forgking_kil from "../content/projects/forgking/kil.png";
+import forgking_heaven from "../content/projects/forgking/heaven.png";
 
 // IMPORTANT: Make sure there are no keys that clash with <section /> id's in the page
 //           (e.g. "about", "projects", "skills", "contact")
@@ -534,7 +535,7 @@ export const projects: { [key: string]: ProjectData } = {
     title: "Forgking",
     tags: ["game", "web"],
     year: [2024, 2026],
-    desc: "A browser platformer about a frog climbing from the ground into space.\n\nCharge jumps, double-jump between platforms, collect power-ups, and avoid sharks and aliens.\n\nWas made for an impromptu 24hr game jam and ended up winning, so I later extended with much more features, mechanics, and better level design.",
+    desc: "A browser platformer about a frog climbing from the ground into space and beyond.\n\nCharge jumps, double-jump between platforms, collect power-ups, and avoid sharks and aliens.\n\nWas made for an impromptu 24hr game jam and ended up winning, so I later extended with much more features, mechanics, and better level design.",
     thumbnailImg: forgking_thumb,
     collaborators: [
       { name: "Francois Combrinck", url: "https://github.com/CenturionLC" },
@@ -554,6 +555,7 @@ export const projects: { [key: string]: ProjectData } = {
       { caption: "Moon and planets", img: forgking_moon },
       { caption: "Jetpack", img: forgking_rocket },
       { caption: "Game over", img: forgking_kil },
+      { caption: "Heaven", img: forgking_heaven },
     ],
   },
 };
